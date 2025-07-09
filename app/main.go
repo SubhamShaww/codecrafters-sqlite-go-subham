@@ -30,12 +30,12 @@ func main() {
 		}
 
 		var pageSize uint16
-		var noOfTables uint16
 		if err := binary.Read(bytes.NewReader(header[16:18]), binary.BigEndian, &pageSize); err != nil {
 			fmt.Println("Failed to read integer:", err)
 			return
 		}
 
+		var noOfTables uint16
 		if err := binary.Read(bytes.NewReader(header[103:105]), binary.BigEndian, &noOfTables); err != nil {
 			fmt.Println("Failed to read integer:", err)
 			return
