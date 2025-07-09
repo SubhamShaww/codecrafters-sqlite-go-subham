@@ -30,15 +30,22 @@ func main() {
 		}
 
 		var pageSize uint16
+		var noOfTables uint16
 		if err := binary.Read(bytes.NewReader(header[16:18]), binary.BigEndian, &pageSize); err != nil {
 			fmt.Println("Failed to read integer:", err)
 			return
 		}
+
+		if err := binary.Read(bytes.NewReader(header[103:105]), binary.BigEndian, &noOfTables); err != nil {
+			fmt.Println("Failed to read integer:", err)
+			return
+		}
+
 		// You can use print statements as follows for debugging, they'll be visible when running tests.
 		fmt.Fprintln(os.Stderr, "Logs from your program will appear here!")
 
-		// Uncomment this to pass the first stage
 		fmt.Printf("database page size: %v", pageSize)
+		fmt.Printf("No of Tables: %v", noOfTables)
 	default:
 		fmt.Println("Unknown command", command)
 		os.Exit(1)
