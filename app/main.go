@@ -44,8 +44,8 @@ func main() {
 		// You can use print statements as follows for debugging, they'll be visible when running tests.
 		fmt.Fprintln(os.Stderr, "Logs from your program will appear here!")
 
-		fmt.Printf("database page size: %v\n", pageSize)
-		fmt.Printf("No of Tables: %v\n", noOfTables)
+		fmt.Printf("database page size: %v", pageSize)
+		fmt.Printf("\nnumber of tables: %v", noOfTables)
 	default:
 		fmt.Println("Unknown command", command)
 		os.Exit(1)
