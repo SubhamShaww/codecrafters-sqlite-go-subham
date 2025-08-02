@@ -76,13 +76,23 @@ func main() {
 		// parse header
 		headerOffset := 100 // first 100 bytes are the database header
 		pageHeader := page[headerOffset:]
+		if len(pageHeader) < 12 {
+			log.Fatal("Page header is too short")
+		}
 		numCells := binary.BigEndian.Uint16(pageHeader[3:5])
-		cellPtrArray := pageHeader[8 : 8+2*int(numCells)]
+		cellPtrArrayEnd := 8 + 2*int(numCells)
+		if cellPtrArrayEnd > len(pageHeader) {
+			log.Fatal("Cell pointer array end exceeds page header length")
+		}
+		cellPtrArray := pageHeader[8:cellPtrArrayEnd]
 
 		var tableNames []string
 
 		for i := 0; i < int(numCells); i++ {
 			cellOffset := binary.BigEndian.Uint16(cellPtrArray[i*2 : i*2+2])
+			if int(cellOffset) >= len(pageHeader) {
+				continue // skip if cell offset is out of bounds
+			}
 			cell := pageHeader[cellOffset:]
 
 			// parse varint: record size
