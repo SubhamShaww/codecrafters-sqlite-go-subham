@@ -106,6 +106,9 @@ func main() {
 			// parse varint: header size
 			headerSize, n3 := parseVarint(cell)
 			headerStart := n3
+			if int(headerSize) > len(cell) {
+				continue // skip malformed cell
+			}
 			header := cell[:headerSize]
 			body := cell[headerSize:]
 
@@ -148,6 +151,11 @@ func main() {
 				// Note: SQLite uses a variable-length encoding for text, so we need to handle it accordingly
 				// We assume the name is always present in the second column
 				nameLen = (serials[1] - 13) / 2
+			}
+			if nameLen > 0 && bodyOffset+nameLen <= len(body) {
+				// If the name length is valid, extract the name
+				// Note: SQLite uses a variable-length encoding for text, so we need to handle it accordingly
+				// name = string(body[bodyOffset : bodyOffset+nameLen])
 			}
 			bodyOffset += nameLen // skip the name column
 
