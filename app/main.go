@@ -191,7 +191,7 @@ func main() {
 // helper func to parse SQLite varint
 func parseVarint(buf []byte) (uint64, int) {
 	var result uint64
-	for i := range buf {
+	for i := 0; i < 9 && i < len(buf); i++ {
 		b := buf[i]
 		if i == 8 {
 			// If we reach the 9th byte, it means the varint is too large for a 64-bit integer
