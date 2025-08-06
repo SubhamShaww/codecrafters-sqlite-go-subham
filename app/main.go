@@ -105,7 +105,6 @@ func main() {
 
 			// parse varint: header size
 			headerSize, n3 := parseVarint(cell)
-			headerStart := n3
 			if int(headerSize) > len(cell) {
 				continue // skip malformed cell
 			}
@@ -114,7 +113,7 @@ func main() {
 
 			// parse serial types(unknown number of columns, but we expect at least 5)
 			serials := []int{}
-			offset := headerStart
+			offset := n3 // start right after the header size varint
 			for offset < len(header) {
 				val, n := parseVarint(header[offset:])
 				serials = append(serials, int(val))
