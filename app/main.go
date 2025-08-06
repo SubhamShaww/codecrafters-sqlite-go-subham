@@ -127,54 +127,51 @@ func main() {
 
 			// Parse body columns
 			bodyOffset := 0
-			// type column (serials[0] is the first column)
-			typeLen := 0
-			if serials[0] >= 13 {
-				// If the first serial is 13 or more, it indicates a text type
-				// The length is calculated as (serial - 13) / 2
-				// Note: SQLite uses a variable-length encoding for text, so we need to handle it accordingly
-				typeLen = (serials[0] - 13) / 2
-			}
-			typeVal := ""
-			if typeLen > 0 && bodyOffset+typeLen <= len(body) {
-				// If the type length is valid, extract the type value
-				// Note: SQLite uses a variable-length encoding for text, so we need to handle it accordingly
-				typeVal = string(body[bodyOffset : bodyOffset+typeLen])
-			}
-			bodyOffset += typeLen
+			var typeVal, tblName string
 
-			// name column (serials[1] is the second column)
-			nameLen := 0
-			if serials[1] >= 13 {
-				// If the second serial is 13 or more, it indicates a text type
-				// The length is calculated as (serial - 13) / 2
-				// Note: SQLite uses a variable-length encoding for text, so we need to handle it accordingly
-				// We assume the name is always present in the second column
-				nameLen = (serials[1] - 13) / 2
-			}
-			if nameLen > 0 && bodyOffset+nameLen <= len(body) {
-				// If the name length is valid, extract the name
-				// Note: SQLite uses a variable-length encoding for text, so we need to handle it accordingly
-				// name = string(body[bodyOffset : bodyOffset+nameLen])
-			}
-			bodyOffset += nameLen // skip the name column
+			for colIdx, serial := range serials {
+				var colLen int
+				if serial >= 13 {
+					colLen = (serial - 13) / 2 // SQLite text type length
+				} else if serial == 1 {
+					colLen = 1 // 1-byte integer
+				} else if serial == 2 {
+					colLen = 2 // 2-byte integer
+				} else if serial == 3 {
+					colLen = 3 // 3-byte integer
+				} else if serial == 4 {
+					colLen = 4 // 4-byte integer
+				} else if serial == 5 {
+					colLen = 6 // 6-byte integer
+				} else if serial == 6 {
+					colLen = 8 // 8-byte integer
+				} else if serial == 7 {
+					colLen = 8 // IEEE float
+				} else if serial == 8 || serial == 9 {
+					colLen = 0 // NULL or empty string (integer 0 or 1, no bytes needed)
+				} else if serial == 10 || serial == 11 {
+					colLen = 0 // BLOB or empty BLOB (no bytes needed)
+					// reserverd for future use
+				} else {
+					colLen = 0 // NULL or unknown type, skip
+				}
 
-			// tbl_name column (serials[2] is the third column)
-			tblNameLen := 0
-			if serials[2] >= 13 {
-				// If the third serial is 13 or more, it indicates a text type
-				// The length is calculated as (serial - 13) / 2
-				// Note: SQLite uses a variable-length encoding for text, so we need to handle it accordingly
-				// We assume the table name is always present in the third column
-				tblNameLen = (serials[2] - 13) / 2
+				if bodyOffset+colLen > len(body) {
+					break // prevent out of bounds
+				}
+
+				switch colIdx {
+				case 0:
+					if colLen > 0 {
+						typeVal = string(body[bodyOffset : bodyOffset+colLen])
+					}
+				case 2:
+					if colLen > 0 {
+						tblName = string(body[bodyOffset : bodyOffset+colLen])
+					}
+				}
+				bodyOffset += colLen
 			}
-			tblName := ""
-			if tblNameLen > 0 && bodyOffset+tblNameLen <= len(body) {
-				// If the table name length is valid, extract the table name
-				// Note: SQLite uses a variable-length encoding for text, so we need to handle it accordingly
-				tblName = string(body[bodyOffset : bodyOffset+tblNameLen])
-			}
-			bodyOffset += tblNameLen
 
 			fmt.Fprintf(os.Stderr, "typeVal: '%s', tblName: '%s'\n", typeVal, tblName)
 
