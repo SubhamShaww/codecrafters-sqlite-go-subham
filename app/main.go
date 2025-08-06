@@ -176,6 +176,8 @@ func main() {
 			}
 			bodyOffset += tblNameLen
 
+			fmt.Fprintf(os.Stderr, "typeVal: '%s', tblName: '%s'\n", typeVal, tblName)
+
 			if typeVal == "table" && tblName != "" {
 				tableNames = append(tableNames, tblName)
 			}
@@ -192,7 +194,7 @@ func main() {
 // helper func to parse SQLite varint
 func parseVarint(buf []byte) (uint64, int) {
 	var result uint64
-	for i := 0; i < len(buf); i++ {
+	for i := range buf {
 		b := buf[i]
 		if i == 8 {
 			// If we reach the 9th byte, it means the varint is too large for a 64-bit integer
