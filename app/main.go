@@ -146,13 +146,8 @@ func main() {
 					colLen = 8 // 8-byte integer
 				} else if serial == 7 {
 					colLen = 8 // IEEE float
-				} else if serial == 8 || serial == 9 {
-					colLen = 0 // NULL or empty string (integer 0 or 1, no bytes needed)
-				} else if serial == 10 || serial == 11 {
-					colLen = 0 // BLOB or empty BLOB (no bytes needed)
-					// reserverd for future use
 				} else {
-					colLen = 0 // NULL or unknown type, skip
+					colLen = 0 // NULL, or integer 0/1, or reserved for future use
 				}
 
 				if bodyOffset+colLen > len(body) {
